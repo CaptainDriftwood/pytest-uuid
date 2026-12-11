@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Python 3.9 or higher
+- Python 3.11 or higher
 - pytest 7.0.0 or higher
 
 ## Install from PyPI
