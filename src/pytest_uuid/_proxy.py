@@ -43,7 +43,8 @@ from __future__ import annotations
 
 import threading
 import uuid
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from pytest_uuid._compat import HAS_UUID6_7_8
 

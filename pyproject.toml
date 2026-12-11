@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "A pytest plugin for mocking uuid.uuid4() calls"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [
     { name = "CaptainDriftwood" },
 ]
@@ -21,8 +21,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -35,7 +33,6 @@ classifiers = [
 ]
 dependencies = [
     "pytest>=7.0.0",
-    "tomli>=2.0.0; python_version < '3.11'",
     "uuid6>=2024.7.10; python_version < '3.14'",
 ]
 
@@ -63,7 +60,7 @@ markers = [
 ]
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 line-length = 88
 src = ["src", "tests"]
 
@@ -155,11 +152,11 @@ docs = [
 ]
 
 [tool.ty.environment]
-python-version = "3.9"
+python-version = "3.11"
 
 [tool.ty.rules]
-# tomli (Python < 3.11) and uuid6 (Python < 3.14) are conditional dependencies,
-# so whether they resolve depends on the Python version of the environment.
+# uuid6 (Python < 3.14) is a conditional dependency, so whether it resolves
+# depends on the Python version of the environment.
 import-not-found = "ignore"
 
 [tool.uv]

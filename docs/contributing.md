@@ -6,7 +6,7 @@ Thank you for your interest in contributing to pytest-uuid!
 
 ### Prerequisites
 
-- Python 3.9 or higher
+- Python 3.11 or higher
 - [uv](https://docs.astral.sh/uv/) for package management
 - [just](https://just.systems/) as a command runner
 
@@ -52,17 +52,17 @@ just build        # Build the package
 ### Type Hints
 
 - Use type hints consistent with `types.py` protocols
-- Target Python 3.9+ compatibility
-- Use `Union` instead of `|` for type unions
+- Target Python 3.11+ compatibility
+- Use `|` instead of `Union` and `Optional` for type unions
 
 ```python
 # Good
-from typing import Union, Optional
-def example(value: Union[str, int]) -> Optional[str]:
+def example(value: str | int) -> str | None:
     pass
 
-# Avoid (Python 3.10+ only)
-def example(value: str | int) -> str | None:
+# Avoid
+from typing import Union, Optional
+def example(value: Union[str, int]) -> Optional[str]:
     pass
 ```
 

@@ -36,7 +36,7 @@ Example conftest.py:
 from __future__ import annotations
 
 import contextvars
-import sys
+import tomllib
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -47,15 +47,7 @@ from pytest_uuid.generators import ExhaustionBehavior
 if TYPE_CHECKING:
     import pytest
 
-# TOML parsing - use stdlib on 3.11+, fallback to tomli
-if sys.version_info >= (3, 11):
-    import tomllib
-
-    TOMLDecodeError = tomllib.TOMLDecodeError
-else:
-    import tomli as tomllib  # type: ignore[import-not-found]
-
-    TOMLDecodeError = tomllib.TOMLDecodeError
+TOMLDecodeError = tomllib.TOMLDecodeError
 
 
 # Default packages to ignore when patching uuid4.

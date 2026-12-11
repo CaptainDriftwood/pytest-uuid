@@ -432,9 +432,7 @@ def test_get_qualname_from_staticmethod():
 
     qualname = MyClass.my_staticmethod()
 
-    # Static methods don't have self/cls, so detection varies by Python version
-    # On Python 3.11+, co_qualname gives full name
-    # On Python 3.9/3.10, may only get simple name or gc-based detection
+    # Static methods don't have self/cls; co_qualname still gives the full name
     assert qualname is not None
     assert "my_staticmethod" in qualname
 
@@ -507,12 +505,10 @@ def test_get_qualname_with_none_frame():
 def test_get_qualname_inherited_method():
     """Test _get_qualname with inherited methods.
 
-    On Python 3.9/3.10, the fallback uses type(self).__qualname__ which gives
-    Child.method instead of Parent.method. On Python 3.11+, co_qualname gives
-    the actual defining class.
+    co_qualname gives the defining class (Parent.method), not the runtime
+    type of the instance (Child.method).
     """
     import inspect
-    import sys
 
     class Parent:
         def inherited_method(self):
@@ -529,13 +525,7 @@ def test_get_qualname_inherited_method():
     qualname = obj.inherited_method()
 
     assert qualname is not None
-    # On Python 3.11+, this should be Parent.inherited_method
-    # On Python 3.9/3.10, this will be Child.inherited_method (semantic difference)
-    if sys.version_info >= (3, 11):
-        assert "Parent" in qualname
-    else:
-        # On older versions, we get the runtime type, not defining class
-        assert "Child" in qualname or "Parent" in qualname
+    assert "Parent" in qualname
     assert "inherited_method" in qualname
 
 

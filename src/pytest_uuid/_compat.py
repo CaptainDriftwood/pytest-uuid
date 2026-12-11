@@ -2,7 +2,7 @@
 
 This module provides version-aware imports for uuid6, uuid7, and uuid8 functions:
 - Python 3.14+: Uses stdlib uuid module
-- Python 3.9-3.13: Uses uuid6 backport package
+- Python 3.11-3.13: Uses uuid6 backport package
 
 The uuid6 package is a conditional dependency (only installed on Python < 3.14).
 """
@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import sys
 import uuid
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 # Feature flags for conditional functionality
 HAS_UUID6_7_8: bool
@@ -29,7 +30,7 @@ if sys.version_info >= (3, 14):
 
     HAS_UUID6_7_8 = True
 else:
-    # Python 3.9-3.13: use uuid6 backport package
+    # Python 3.11-3.13: use uuid6 backport package
     try:
         from uuid6 import uuid6 as _uuid6
         from uuid6 import uuid7 as _uuid7

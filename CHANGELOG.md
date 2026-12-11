@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **BREAKING**: Minimum supported Python is now 3.11. Python 3.9 and 3.10 are end-of-life, and the patched releases of several development dependencies no longer support them.
+
+### Removed
+
+- Python 3.9 and 3.10 support
+- `tomli` dependency (the standard library `tomllib` is used instead)
+
 ## [1.0.0] - 2026-02-27
 
 ### Added

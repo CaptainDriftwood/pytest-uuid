@@ -10,13 +10,11 @@ Thread Safety:
 
 from __future__ import annotations
 
-import gc
 import hashlib
 import inspect
-import sys
 import threading
 import uuid
-from types import FrameType, FunctionType
+from types import FrameType
 
 from pytest_uuid.types import UUIDCall
 
@@ -33,64 +31,19 @@ def _get_node_seed(node_id: str) -> int:
     return int(hashlib.md5(node_id.encode()).hexdigest()[:8], 16)  # noqa: S324
 
 
-def _get_qualname(frame: FrameType) -> str | None:
+def _get_qualname(frame: FrameType) -> str:
     """Get qualified name of the function from a frame.
 
-    On Python 3.11+, uses the native co_qualname attribute which provides
-    accurate qualified names in all cases.
-
-    On Python 3.9/3.10, uses best-effort reconstruction via:
-    1. Instance method detection (self parameter) -> type(self).__qualname__.method
-    2. Class method detection (cls parameter) -> cls.__qualname__.method
-    3. gc.get_referrers() to find the function object when unambiguous
-    4. Fallback to simple function name
-
-    Note: The fallback approach has semantic differences in some edge cases:
-    - Inherited methods: Returns Child.method instead of Parent.method
-    - Multiple closures sharing code: Returns simple name when ambiguous
+    Uses the code object's native co_qualname attribute, which gives the
+    name of the defining scope (for an inherited method, the parent class).
 
     Args:
         frame: The frame object to extract qualified name from.
 
     Returns:
-        Qualified name like "MyClass.method" or "outer.<locals>.inner",
-        or the simple function name if reconstruction fails, or None.
+        Qualified name like "MyClass.method" or "outer.<locals>.inner".
     """
-    # Python 3.11+: use native co_qualname
-    # TODO: When minimum Python version is 3.11+, simplify to just:
-    #       return frame.f_code.co_qualname
-    if sys.version_info >= (3, 11):
-        return frame.f_code.co_qualname
-
-    func_name = frame.f_code.co_name
-
-    # Approach 1: Instance method (check for 'self')
-    self_obj = frame.f_locals.get("self")
-    if self_obj is not None:
-        return f"{type(self_obj).__qualname__}.{func_name}"
-
-    # Approach 2: Class method (check for 'cls')
-    cls_obj = frame.f_locals.get("cls")
-    if cls_obj is not None and isinstance(cls_obj, type):
-        return f"{cls_obj.__qualname__}.{func_name}"
-
-    # Approach 3: Use gc.get_referrers() to find function object
-    code = frame.f_code
-    try:
-        funcs = [f for f in gc.get_referrers(code) if isinstance(f, FunctionType)]
-        if len(funcs) == 1:
-            return funcs[0].__qualname__
-        if len(funcs) > 1:
-            # Try to disambiguate by matching __name__
-            matching = [f for f in funcs if f.__name__ == func_name]
-            if len(matching) == 1:
-                return matching[0].__qualname__
-    except Exception:  # noqa: S110
-        # gc.get_referrers can fail in edge cases; fall back to simple name
-        pass
-
-    # Fallback to simple name
-    return func_name
+    return frame.f_code.co_qualname
 
 
 def _get_caller_info(

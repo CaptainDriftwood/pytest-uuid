@@ -1466,7 +1466,7 @@ def pytest_runtest_teardown(item: pytest.Item) -> None:
         for freezer in freezers.values():
             try:
                 freezer.__exit__(None, None, None)
-            except Exception as e:  # noqa: PERF203
+            except Exception as e:
                 errors.append(e)
         delattr(item, "_uuid_freezers")
 
